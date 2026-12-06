@@ -58,3 +58,21 @@ Track request/reporting tests here.
   - Globex aggregate matches the Globex generation lookup cost
   - Clients resolve on separate filtered queries
 - Notes: empty Globex report array was normal during lag. Generation lookup became available before the aggregate Custom Reporting row. Acme later rose from 2 → 3 requests, likely from an extra Acme-tagged rerun, not Globex leakage. Separation proof: PASS.
+
+## 2026-12-06 — local app smoke test
+
+- Why: verify the Next.js app path against Neon + Gateway, not just proof scripts.
+- `GET /api/projects`: returned Acme/warehouse and Globex/assembly-line from Neon.
+- Acme `POST /api/runs` with `openai/gpt-4o-mini`: succeeded
+  - generation ID: `gen_01M94T2WR0ZG1B5324GT7320X9`
+  - tags assigned server-side from DB ownership
+  - tokens: 201
+- Acme `GET /api/report`: succeeded with status `fresh`
+  - existing aggregate visible (`openai/gpt-4o-mini`, request_count 3)
+  - newest run may still be pending ingestion into the aggregate
+- Globex `POST /api/runs` with `anthropic/claude-haiku-5.5`: succeeded
+  - generation ID: `gen_01M94T2ZE30RHF9J5SMK37X4E5`
+  - tokens: 334
+- Globex `GET /api/report`: succeeded with status `fresh`
+  - showed prior Globex gpt-4o-mini proof row; new Haiku run may still be ingesting
+- Notes: end-to-end app path works for both clients and both model families. Treat missing newest rows as pending, not failure.

@@ -4,17 +4,34 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:generate": "drizzle-kit generate",
+    "db:push": "drizzle-kit push",
+    "db:seed": "tsx scripts/seed.ts",
     "proof:request": "tsx scripts/send-tagged-request.ts",
     "proof:report": "tsx scripts/query-tagged-report.ts",
     "proof:separation": "tsx scripts/prove-client-separation.ts",
     "proof:separation-check": "tsx scripts/check-client-reports.ts"
   },
   "dependencies": {
+    "@neon/config": "^1.14.16",
+    "@neon/env": "^2.1.19",
+    "@neondatabase/serverless": "^1.0.2",
     "ai": "^6.0.0",
-    "dotenv": "^17.0.0"
+    "dotenv": "^17.0.0",
+    "drizzle-orm": "^0.45.1",
+    "next": "^15.5.7",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "drizzle-kit": "^0.31.8",
     "tsx": "^4.0.0",
     "typescript": "^5.0.0"
   }
