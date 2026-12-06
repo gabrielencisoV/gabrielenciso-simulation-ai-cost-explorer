@@ -166,8 +166,24 @@ export default function HomePage() {
 
   return (
     <main>
+      <div className="topbar">
+        <div className="brand">
+          <svg
+            className="brand-mark"
+            viewBox="0 0 76 65"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path d="M37.5274 0L75.0548 65H0L37.5274 0Z" />
+          </svg>
+          <span>Simulation AI Cost Explorer</span>
+          <span className="brand-sep">/</span>
+          <span className="brand-sub">Demo</span>
+        </div>
+      </div>
+
       <header className="hero">
-        <p className="eyebrow">Simulation AI Cost Explorer</p>
+        <p className="eyebrow">Client cost attribution</p>
         <h1>See which client drove the model spend.</h1>
         <p className="lede">
           Pick a synthetic client/project from external Postgres, run one tagged
@@ -178,9 +194,12 @@ export default function HomePage() {
 
       <div className="grid two">
         <section className="panel">
-          <h2 className="section-title">1. Run a tagged task</h2>
+          <h2 className="section-title">Run a tagged task</h2>
+          <p className="section-kicker">
+            Ownership comes from Postgres. Tags are assigned server-side.
+          </p>
 
-          {loadingProjects ? <p>Loading projects…</p> : null}
+          {loadingProjects ? <p className="notice">Loading projects…</p> : null}
           {loadError ? <p className="status error">{loadError}</p> : null}
 
           <div className="field">
@@ -283,10 +302,10 @@ export default function HomePage() {
         </section>
 
         <section className="panel">
-          <h2 className="section-title">2. Client cost report</h2>
-          <p className="lede" style={{ fontSize: "0.98rem" }}>
-            This reads Gateway Custom Reporting for the selected client’s tags,
-            scoped to the demo API key.
+          <h2 className="section-title">Client cost report</h2>
+          <p className="section-kicker">
+            Gateway Custom Reporting for the selected client’s tags, scoped to
+            the demo API key.
           </p>
 
           {report ? (
