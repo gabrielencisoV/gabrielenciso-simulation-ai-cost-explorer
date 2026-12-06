@@ -9,3 +9,4 @@ coverage
 drizzle/meta
 .neon
 *.tsbuildinfo
+.vercel
