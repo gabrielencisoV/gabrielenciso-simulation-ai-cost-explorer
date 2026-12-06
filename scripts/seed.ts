@@ -7,8 +7,8 @@ import { clients, projects } from "../src/lib/db/schema";
  * Why seed synthetic clients:
  * Reviewers need canned inputs. Real customer data stays out of the public demo.
  *
- * Why only two clients / one project each:
- * Enough to prove separation without expanding into a fake CRM.
+ * Why a small set with one project each:
+ * Enough to prove multi-client separation without expanding into a fake CRM.
  */
 
 const SEED = [
@@ -23,6 +23,18 @@ const SEED = [
     clientName: "Globex Automation",
     projectSlug: "assembly-line",
     projectName: "Assembly-line simulation",
+  },
+  {
+    clientSlug: "initech",
+    clientName: "Initech Systems",
+    projectSlug: "office-robot",
+    projectName: "Office robot simulation",
+  },
+  {
+    clientSlug: "umbrella",
+    clientName: "Umbrella Labs",
+    projectSlug: "lab-sim",
+    projectName: "Lab environment simulation",
   },
 ] as const;
 
