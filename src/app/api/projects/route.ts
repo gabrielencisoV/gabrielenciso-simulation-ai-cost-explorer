@@ -3,12 +3,18 @@ import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { clients, projects } from "@/lib/db/schema";
 
+// Node runtime so we can use the Neon/Drizzle stack consistently with other routes.
 export const runtime = "nodejs";
 
 /**
+ * GET /api/projects
+ *
  * Why this route exists:
  * The UI should load client/project ownership from external Postgres,
  * not hardcode the source of truth in the browser.
+ *
+ * Returning joined rows lets the UI show "Client / Project" while still
+ * preserving both IDs needed for later run + report calls.
  */
 export async function GET() {
   try {

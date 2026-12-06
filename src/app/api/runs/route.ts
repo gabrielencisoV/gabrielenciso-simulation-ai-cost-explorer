@@ -8,10 +8,24 @@ import { buildRunTags } from "@/lib/tags";
 
 export const runtime = "nodejs";
 
+/**
+ * Canned reviewer prompt on purpose.
+ * This is one representative model-consuming step, not a real robotics simulation.
+ * Explicitly tell the model not to claim a real simulation was executed.
+ */
 const DEFAULT_PROMPT =
   "Draft a short robot pick-and-place test plan for a warehouse shelf; list assumptions and three success checks. Keep it under 120 words. Do not claim a real simulation was executed.";
 
 /**
+ * POST /api/runs
+ *
+ * End-to-end attribution write path:
+ * 1) validate allowlisted model
+ * 2) resolve project -> client ownership from Postgres
+ * 3) insert pending run (local audit trail)
+ * 4) call AI Gateway with server-built tags
+ * 5) persist generation metadata / failure state
+ *
  * Why create a pending run before inference:
  * We want an auditable local record even if the model call fails or reporting lags.
  * Tags are derived server-side from DB ownership, never trusted from the browser alone.
@@ -32,6 +46,7 @@ export async function POST(request: Request) {
     if (!projectId) {
       return NextResponse.json({ error: "projectId is required." }, { status: 400 });
     }
+    // Defense in depth: UI only offers allowlisted models, but the API still enforces it.
     if (!isAllowedModel(model)) {
       return NextResponse.json(
         {
@@ -42,6 +57,8 @@ export async function POST(request: Request) {
     }
 
     const db = getDb();
+
+    // Ownership lookup is the trust boundary for attribution tags.
     const projectRows = await db
       .select({
         projectId: projects.id,
@@ -62,6 +79,8 @@ export async function POST(request: Request) {
     }
 
     const prompt = DEFAULT_PROMPT;
+
+    // Insert first so a crashed inference still leaves an explainable pending/failed row.
     const inserted = await db
       .insert(runs)
       .values({
@@ -82,6 +101,7 @@ export async function POST(request: Request) {
     });
 
     try {
+      // AI SDK + AI Gateway: one endpoint, provider-agnostic model IDs, tag metadata for reporting.
       const result = await generateText({
         model,
         prompt,
@@ -92,6 +112,7 @@ export async function POST(request: Request) {
         },
       });
 
+      // generationId is the Gateway receipt we can look up later if aggregates lag.
       const generationId =
         (
           result.providerMetadata as
@@ -127,6 +148,7 @@ export async function POST(request: Request) {
           name: project.projectName,
         },
         tags,
+        // Surface the known product limitation instead of letting reviewers assume instant billing truth.
         notice:
           "Gateway Custom Reporting can lag a few minutes. Missing recent cost means pending, not zero.",
       });
@@ -134,6 +156,7 @@ export async function POST(request: Request) {
       const message =
         error instanceof Error ? error.message : "Model request failed";
 
+      // Persist failure details; do not leave the row stuck in pending forever.
       const updated = await db
         .update(runs)
         .set({
@@ -163,6 +186,12 @@ export async function POST(request: Request) {
   }
 }
 
+/**
+ * GET /api/runs
+ *
+ * Lightweight recent-run inspector for debugging/demo follow-ups.
+ * Optional projectId filter keeps the response scoped when needed.
+ */
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);

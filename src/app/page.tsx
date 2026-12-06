@@ -47,10 +47,19 @@ type ReportResult = {
   }>;
 };
 
+/** Gateway costs are tiny in this demo; keep enough precision to show real usage. */
 function money(value: number) {
   return `$${value.toFixed(6)}`;
 }
 
+/**
+ * Single-page demo flow:
+ * 1) load ownership options from external Postgres
+ * 2) run one tagged Gateway request
+ * 3) refresh Custom Reporting for the selected client
+ *
+ * Intentionally thin UI: the assessment value is the architecture + attribution path.
+ */
 export default function HomePage() {
   const [projects, setProjects] = useState<ProjectOption[]>([]);
   const [projectId, setProjectId] = useState("");
@@ -62,12 +71,14 @@ export default function HomePage() {
   const [runResult, setRunResult] = useState<RunResult | null>(null);
   const [report, setReport] = useState<ReportResult | null>(null);
 
+  // Derive the selected ownership row once so run/report calls stay consistent.
   const selected = useMemo(
     () => projects.find((project) => project.projectId === projectId) ?? null,
     [projects, projectId],
   );
 
   useEffect(() => {
+    /** Pull canned client/project options from Neon on first paint. */
     async function loadProjects() {
       setLoadingProjects(true);
       setLoadError(null);
@@ -93,6 +104,10 @@ export default function HomePage() {
     void loadProjects();
   }, []);
 
+  /**
+   * Ask the server to create a pending run, tag it from DB ownership, and call Gateway.
+   * Browser only sends projectId + model; it never chooses tags itself.
+   */
   async function runTask() {
     if (!selected) return;
     setRunning(true);
@@ -124,6 +139,10 @@ export default function HomePage() {
     }
   }
 
+  /**
+   * Refresh the selected client's filtered cost report.
+   * Empty/pending is a valid state while Gateway ingestion catches up.
+   */
   async function refreshReport() {
     if (!selected) return;
     setRefreshing(true);

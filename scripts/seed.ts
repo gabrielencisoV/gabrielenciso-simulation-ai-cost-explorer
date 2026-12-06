@@ -6,6 +6,9 @@ import { clients, projects } from "../src/lib/db/schema";
 /**
  * Why seed synthetic clients:
  * Reviewers need canned inputs. Real customer data stays out of the public demo.
+ *
+ * Why only two clients / one project each:
+ * Enough to prove separation without expanding into a fake CRM.
  */
 
 const SEED = [
@@ -23,10 +26,12 @@ const SEED = [
   },
 ] as const;
 
+/** Idempotent seed so re-running setup does not create duplicate ownership rows. */
 async function main() {
   const db = getDb();
 
   for (const item of SEED) {
+    // Upsert-by-slug manually: keep this script dependency-light and easy to explain.
     const existingClient = await db
       .select()
       .from(clients)

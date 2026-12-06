@@ -7,6 +7,7 @@ export type ReportRow = {
   output_tokens?: number;
 };
 
+/** Keep the Gateway credential server-only. */
 function requireGatewayKey() {
   const key = process.env.AI_GATEWAY_API_KEY;
   if (!key) {
@@ -15,6 +16,7 @@ function requireGatewayKey() {
   return key;
 }
 
+/** Custom Reporting dates are inclusive UTC calendar days. */
 function utcDateString(date = new Date()) {
   return date.toISOString().slice(0, 10);
 }
@@ -23,6 +25,11 @@ function utcDateString(date = new Date()) {
  * Why this adapter exists:
  * The UI should never talk to Custom Reporting directly.
  * Server-side filtering keeps tag queries trusted and keeps the key private.
+ *
+ * Filter choices:
+ * - tags + tags_match=all: require the full client/project/demo stamp
+ * - api_key_id=self: scope to this demo key so unrelated team traffic cannot confuse totals
+ * - group_by=model: matches the Finance question "spend by client, broken down by model"
  */
 export async function fetchClientModelReport(tags: readonly string[]) {
   const apiKey = requireGatewayKey();
@@ -43,6 +50,7 @@ export async function fetchClientModelReport(tags: readonly string[]) {
       headers: {
         Authorization: `Bearer ${apiKey}`,
       },
+      // Always hit live reporting; a cached empty/stale page would teach the wrong lesson.
       cache: "no-store",
     },
   );
@@ -54,6 +62,7 @@ export async function fetchClientModelReport(tags: readonly string[]) {
     );
   }
 
+  // Empty results usually mean ingestion lag, not mathematically zero spend.
   const rows = Array.isArray(body?.results) ? (body.results as ReportRow[]) : [];
 
   return {

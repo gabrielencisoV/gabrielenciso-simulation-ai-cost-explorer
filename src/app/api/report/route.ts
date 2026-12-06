@@ -8,6 +8,12 @@ import { buildRunTags } from "@/lib/tags";
 export const runtime = "nodejs";
 
 /**
+ * GET /api/report?clientId=...
+ *
+ * Finance-facing read path:
+ * resolve client -> project ownership, rebuild the same tags used at write time,
+ * query Gateway Custom Reporting, then replace the stored snapshot.
+ *
  * Why replace snapshots on refresh:
  * Re-querying Gateway and appending the same aggregate would double-count.
  * We store the latest snapshot for stale/error display if a later refresh fails.
@@ -31,6 +37,7 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: "Client not found." }, { status: 404 });
     }
 
+    // MVP assumes one project per client. That keeps tag reconstruction deterministic.
     const projectRows = await db
       .select()
       .from(projects)
@@ -44,6 +51,7 @@ export async function GET(request: Request) {
       );
     }
 
+    // Must match the write-path tags exactly or the report will miss the spend.
     const tags = buildRunTags({
       clientSlug: client.slug,
       projectSlug: project.slug,
@@ -58,7 +66,7 @@ export async function GET(request: Request) {
     try {
       const report = await fetchClientModelReport(tags);
 
-      // Replace prior snapshot rows for this client.
+      // Replace, don't append: snapshots are point-in-time aggregates, not event logs.
       for (const row of previous) {
         await db.delete(reportSnapshots).where(eq(reportSnapshots.id, row.id));
       }
@@ -87,6 +95,7 @@ export async function GET(request: Request) {
         client,
         project,
         tags,
+        // Empty != $0. Call that out explicitly for reviewers.
         status: report.rows.length === 0 ? "pending_or_empty" : "fresh",
         notice:
           report.rows.length === 0
@@ -101,6 +110,7 @@ export async function GET(request: Request) {
       const message =
         error instanceof Error ? error.message : "Report refresh failed";
 
+      // Prefer an honest stale snapshot over a blank error screen when possible.
       return NextResponse.json(
         {
           client,

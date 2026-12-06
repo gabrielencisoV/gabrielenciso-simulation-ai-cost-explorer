@@ -7,6 +7,7 @@ export const metadata: Metadata = {
     "Demo of client-level AI cost attribution using Vercel AI Gateway Custom Reporting.",
 };
 
+/** Root shell only. Keep chrome minimal so the attribution flow stays the focus. */
 export default function RootLayout({
   children,
 }: Readonly<{
