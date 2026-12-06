@@ -14,7 +14,7 @@ Every model request is tagged with its owning client and project **server-side**
 | --- | --- |
 | Live demo | https://gabrielenciso-simulation-ai-cost-ex.playground-vercel.tools/ |
 | Public repo | https://github.com/gabrielencisoV/gabrielenciso-simulation-ai-cost-explorer |
-| Customer brief | https://simulation-ai-cost-explorer-brief-5ab6a079bce83dc0.v0.build/ |
+| Customer brief | https://gabrielenciso-simulation-ai-cost-ex.vercel.tools/ |
 
 Synthetic scenario only. Seeded clients: **Acme**, **Globex**, **Initech**, **Umbrella**.
 
